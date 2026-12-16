@@ -56,4 +56,4 @@ show "curl -s $URL/metrics | grep -E 'num_requests_(running|waiting)|cache_usage
 pause
 curl -s "$URL/metrics" | grep -E '^vllm:(num_requests_(running|waiting)|(kv|gpu)_cache_usage_perc|generation_tokens_total)'
 
-echo; echo "${G}${B}Demo done.${N} Full guide: README.md"
+echo; echo "${G}${B}Demo done.${N} Full guide: step-by-step.md"

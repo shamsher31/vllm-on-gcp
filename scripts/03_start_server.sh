@@ -9,7 +9,7 @@ source "$HOME/vllm-env/bin/activate"
 # Gemma needs a Hugging Face token. Set it once per session:
 #   export HF_TOKEN=hf_xxx
 if [ -z "${HF_TOKEN:-}" ]; then
-  echo "HF_TOKEN is not set. Run: export HF_TOKEN=hf_xxx  (see README, Before you start)"
+  echo "HF_TOKEN is not set. Run: export HF_TOKEN=hf_xxx  (see step-by-step.md, Before you start)"
   exit 1
 fi
 
