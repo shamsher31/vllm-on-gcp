@@ -1,0 +1,2 @@
+# For the laptop side of the demo (examples/ and demo/). vLLM itself is installed on the VM.
+openai>=1.40
