@@ -297,6 +297,7 @@ Change `MODEL` in `scripts/00_config.sh` and restart the server.
 vllm-on-gcp/
 ├── README.md               # quick run: only the commands
 ├── step-by-step.md         # this guide: every step explained
+├── .claude/skills/vllm-on-gcp/  # Claude Code skill: guided run of the quick start
 ├── scripts/
 │   ├── 00_config.sh        # your settings
 │   ├── 01_create_vm.sh     # laptop: create the GPU VM
@@ -306,6 +307,7 @@ vllm-on-gcp/
 │   ├── 99_cleanup.sh       # laptop: delete the VM
 │   ├── copy_to_vm.sh       # laptop: copy this repo to the VM
 │   ├── start_server_bg.sh  # VM: start the server in tmux and wait until ready
+│   ├── set_hf_token.sh     # laptop: send your Hugging Face token to the VM
 │   └── tunnel.sh           # laptop: SSH tunnel only, for the demo
 ├── demo/
 │   ├── preflight.sh        # laptop: check everything before the talk

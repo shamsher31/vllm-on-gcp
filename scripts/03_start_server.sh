@@ -6,10 +6,11 @@ set -euo pipefail
 source "$(dirname "$0")/00_config.sh"
 source "$HOME/vllm-env/bin/activate"
 
-# Gemma needs a Hugging Face token. Set it once per session:
+# Gemma needs a Hugging Face token. Either set it once per session:
 #   export HF_TOKEN=hf_xxx
-if [ -z "${HF_TOKEN:-}" ]; then
-  echo "HF_TOKEN is not set. Run: export HF_TOKEN=hf_xxx  (see step-by-step.md, Before you start)"
+# or save it on the VM from your laptop with: bash scripts/set_hf_token.sh
+if [ -z "${HF_TOKEN:-}" ] && [ ! -s "$HOME/.cache/huggingface/token" ]; then
+  echo "No Hugging Face token found. Run: export HF_TOKEN=hf_xxx  (see step-by-step.md, Before you start)"
   exit 1
 fi
 

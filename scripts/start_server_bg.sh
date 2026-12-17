@@ -7,8 +7,8 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 source "$SCRIPT_DIR/00_config.sh"
 
-if [ -z "${HF_TOKEN:-}" ]; then
-  echo "HF_TOKEN is not set. Run: export HF_TOKEN=hf_xxx"
+if [ -z "${HF_TOKEN:-}" ] && [ ! -s "$HOME/.cache/huggingface/token" ]; then
+  echo "No Hugging Face token found. Run: export HF_TOKEN=hf_xxx  (or, from your laptop: bash scripts/set_hf_token.sh)"
   exit 1
 fi
 if ! command -v tmux >/dev/null 2>&1; then
@@ -19,7 +19,10 @@ if tmux has-session -t vllm 2>/dev/null; then
   exit 1
 fi
 
-tmux new-session -d -s vllm -e HF_TOKEN="$HF_TOKEN" "bash '$SCRIPT_DIR/03_start_server.sh'; echo 'Server stopped. Press Enter.'; read"
+# Pass HF_TOKEN into tmux only when it is set; otherwise vLLM reads the saved token file.
+TMUX_ENV=()
+if [ -n "${HF_TOKEN:-}" ]; then TMUX_ENV=(-e "HF_TOKEN=$HF_TOKEN"); fi
+tmux new-session -d -s vllm ${TMUX_ENV[@]+"${TMUX_ENV[@]}"} "bash '$SCRIPT_DIR/03_start_server.sh'; echo 'Server stopped. Press Enter.'; read"
 echo "Started vLLM in tmux session 'vllm'. Waiting for it to be ready..."
 
 for i in $(seq 1 180); do

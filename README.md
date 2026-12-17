@@ -25,6 +25,18 @@ You need:
 
 How to get each of these: [step-by-step.md, "Before you start"](step-by-step.md#before-you-start).
 
+## Let Claude run it for you
+
+If you use [Claude Code](https://claude.com/claude-code), this repo includes a skill that does the steps below for you. It asks which Google Cloud project and zone to use, shows you how to send your Hugging Face token to the VM without pasting it into the chat, and deletes the VM at the end.
+
+```bash
+git clone https://github.com/shamsher31/vllm-on-gcp.git && cd vllm-on-gcp && claude
+```
+
+Then type `/vllm-on-gcp`, or just say "run the quick start".
+
+Prefer to do it by hand? Follow the steps below.
+
 ## On your laptop
 
 1. Clone the repo:
