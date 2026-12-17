@@ -3,10 +3,12 @@
 # Installs uv and the CPU build of vLLM in a virtual environment at ~/vllm-env.
 set -euo pipefail
 
+# libnuma1 and g++ are needed by vLLM on CPU: the first to load its compiled part,
+# the second because PyTorch compiles parts of the model when the server starts.
 echo "== Installing system packages =="
 sudo apt-get update -y -q
 sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends \
-  libnuma1 libtcmalloc-minimal4 jq tmux curl ca-certificates
+  libnuma1 libtcmalloc-minimal4 g++ jq tmux curl ca-certificates
 
 echo "== Installing uv =="
 export PATH="$HOME/.local/bin:$PATH"

@@ -19,7 +19,7 @@ vm tmux kill-session -t vllm 2>/dev/null || true
 vm tmux new-session -d -s vllm \
   "MODEL='$MODEL' PORT='$PORT' MAX_MODEL_LEN='$MAX_MODEL_LEN' KV_CACHE_GB='$KV_CACHE_GB' bash '$REPO_DIR/local/vm_serve.sh'; echo 'Server stopped. Press Enter.'; read"
 
-echo "Starting vLLM with $MODEL. The first start downloads the model (about 2 GB)."
+echo "Starting vLLM with $MODEL. The first start downloads the model and warms it up, which takes a few minutes on CPU."
 for i in $(seq 1 180); do
   if curl -sf "$URL/health" >/dev/null 2>&1; then
     echo "Ready: $URL/v1   (log: bash local/logs.sh)"
@@ -28,7 +28,7 @@ for i in $(seq 1 180); do
   # "[v]llm" stops pgrep from matching its own command line.
   if [ "$i" -gt 3 ] && ! vm sh -c 'pgrep -f "[v]llm serve" >/dev/null' 2>/dev/null; then
     echo "The server exited. Lines from the log that mention an error:"
-    vm sh -c 'grep -iE "error|killed|gated|401|403" ~/vllm.log | grep -v "^ *File " | tail -n 15' 2>/dev/null || true
+    vm sh -c 'grep -E "^[A-Za-z.]*(Error|Exception)|Killed|gated|401 |403 " ~/vllm.log | sort -u | tail -n 8' 2>/dev/null || true
     echo "Full log: bash local/logs.sh"
     exit 1
   fi

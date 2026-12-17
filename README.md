@@ -46,11 +46,12 @@ With Claude Code, type `/vllm-on-local`. By hand:
 ```bash
 bash local/01_start_vm.sh        # create and start the Ubuntu VM (6 CPUs, 8 GB RAM)
 bash local/02_install_vllm.sh    # install the CPU build of vLLM in the VM
-bash local/set_hf_token.sh       # once: save your Hugging Face token in the VM
 bash local/03_start_server.sh    # start the server, wait for "Ready"
+source local/config.sh           # point the test and demo scripts at the local model
+bash scripts/04_test.sh          # ask it a question
 ```
 
-The API is then at `http://localhost:8000/v1` with no tunnel, so `bash scripts/04_test.sh`, `demo/` and `examples/` work as they are. When you are done, `bash local/99_cleanup.sh` stops the VM, and `bash local/99_cleanup.sh --delete` removes it.
+The local run uses a small open model, `LiquidAI/LFM2.5-VL-450M`, so you do not need a Hugging Face account. The API is at `http://localhost:8000/v1` with no tunnel, and after `source local/config.sh` the scripts in `demo/` and `examples/` work against it too. When you are done, `bash local/99_cleanup.sh` stops the VM, and `bash local/99_cleanup.sh --delete` removes it.
 
 ## On your laptop
 
