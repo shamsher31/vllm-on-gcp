@@ -37,6 +37,21 @@ Then type `/vllm-on-gcp`, or just say "run the quick start".
 
 Prefer to do it by hand? Follow the steps below.
 
+## No Google Cloud account? Run it on your Mac
+
+You can try the same server for free on an Apple silicon Mac. It runs inside an Ubuntu VM managed by [Colima](https://github.com/abiosoft/colima) (`brew install colima`). There is no GPU in that VM, so vLLM runs on CPU: fine for learning the API and the metrics, much slower than the L4 numbers from the talk.
+
+With Claude Code, type `/vllm-on-local`. By hand:
+
+```bash
+bash local/01_start_vm.sh        # create and start the Ubuntu VM (6 CPUs, 8 GB RAM)
+bash local/02_install_vllm.sh    # install the CPU build of vLLM in the VM
+bash local/set_hf_token.sh       # once: save your Hugging Face token in the VM
+bash local/03_start_server.sh    # start the server, wait for "Ready"
+```
+
+The API is then at `http://localhost:8000/v1` with no tunnel, so `bash scripts/04_test.sh`, `demo/` and `examples/` work as they are. When you are done, `bash local/99_cleanup.sh` stops the VM, and `bash local/99_cleanup.sh --delete` removes it.
+
 ## On your laptop
 
 1. Clone the repo:

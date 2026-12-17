@@ -298,6 +298,7 @@ vllm-on-gcp/
 ├── README.md               # quick run: only the commands
 ├── step-by-step.md         # this guide: every step explained
 ├── .claude/skills/vllm-on-gcp/  # Claude Code skill: guided run of the quick start
+├── .claude/skills/vllm-on-local/  # Claude Code skill: guided run on your Mac (Colima, CPU)
 ├── scripts/
 │   ├── 00_config.sh        # your settings
 │   ├── 01_create_vm.sh     # laptop: create the GPU VM
@@ -309,6 +310,15 @@ vllm-on-gcp/
 │   ├── start_server_bg.sh  # VM: start the server in tmux and wait until ready
 │   ├── set_hf_token.sh     # laptop: send your Hugging Face token to the VM
 │   └── tunnel.sh           # laptop: SSH tunnel only, for the demo
+├── local/                  # run on your Mac instead of Google Cloud (Ubuntu VM in Colima, CPU only)
+│   ├── config.sh           # settings: VM size, model, port
+│   ├── 01_start_vm.sh      # Mac: create and start the VM
+│   ├── 02_install_vllm.sh  # Mac: install the CPU build of vLLM in the VM
+│   ├── set_hf_token.sh     # Mac: save your Hugging Face token in the VM
+│   ├── 03_start_server.sh  # Mac: start the server in the VM and wait until ready
+│   ├── logs.sh             # Mac: show the server log
+│   ├── 99_cleanup.sh       # Mac: stop the VM (--delete removes it)
+│   └── vm_install.sh, vm_serve.sh   # run inside the VM by the scripts above
 ├── demo/
 │   ├── preflight.sh        # laptop: check everything before the talk
 │   ├── demo.sh             # laptop: guided demo, one step per Enter
