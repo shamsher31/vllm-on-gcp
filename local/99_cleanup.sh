@@ -4,6 +4,9 @@
 #   bash local/99_cleanup.sh --delete   delete the VM and everything in it (model download included)
 set -euo pipefail
 source "$(dirname "$0")/config.sh"
+# Run colima from / : macOS can block the VM from reading folders such as Documents,
+# and colima then prints "Operation not permitted".
+cd /
 
 if [ "${1:-}" = "--delete" ]; then
   colima delete --profile "$COLIMA_PROFILE" --data --force

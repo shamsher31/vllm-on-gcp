@@ -2,6 +2,9 @@
 # Run on YOUR MAC. Creates (or starts) an Ubuntu VM with Colima. Free: it runs on your own machine.
 set -euo pipefail
 source "$(dirname "$0")/config.sh"
+# Run colima from / : macOS can block the VM from reading folders such as Documents,
+# and colima then prints "Operation not permitted".
+cd /
 
 if ! command -v colima >/dev/null 2>&1; then
   echo "Colima is not installed. Install it with: brew install colima"
