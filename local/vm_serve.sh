@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs INSIDE THE VM (called by local/03_start_server.sh). Starts the vLLM server on CPU.
+# Runs INSIDE THE VM (local/03_start_server.sh copies it there as ~/vm_serve.sh). Starts the vLLM server on CPU.
 set -euo pipefail
 : "${MODEL:?}" "${PORT:?}" "${MAX_MODEL_LEN:?}" "${KV_CACHE_GB:?}"
 source "$HOME/vllm-env/bin/activate"

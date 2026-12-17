@@ -29,4 +29,9 @@ export MAX_MODEL_LEN="${MAX_MODEL_LEN:-2048}"
 export KV_CACHE_GB="${KV_CACHE_GB:-2}"
 
 # Run a command inside the VM.
-vm() { colima ssh --profile "$COLIMA_PROFILE" -- "$@"; }
+# "colima ssh" tries to enter the same folder inside the VM as the one you are in
+# on the Mac. macOS can block the VM from reading folders such as Documents,
+# Desktop and Downloads ("Operation not permitted"), so start from / instead.
+# For the same reason the scripts below never read this repo from inside the VM:
+# anything the VM needs is sent to it over the SSH connection.
+vm() { (cd / && colima ssh --profile "$COLIMA_PROFILE" -- "$@"); }

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs INSIDE THE VM (called by local/02_install_vllm.sh).
+# Runs INSIDE THE VM (local/02_install_vllm.sh copies it there as ~/vm_install.sh).
 # Installs uv and the CPU build of vLLM in a virtual environment at ~/vllm-env.
 set -euo pipefail
 

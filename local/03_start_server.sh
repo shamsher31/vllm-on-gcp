@@ -16,8 +16,9 @@ if [[ "$MODEL" == google/* ]] && ! vm sh -c 'test -s ~/.cache/huggingface/token'
 fi
 
 vm tmux kill-session -t vllm 2>/dev/null || true
+vm sh -c 'cat > ~/vm_serve.sh' < "$REPO_DIR/local/vm_serve.sh"
 vm tmux new-session -d -s vllm \
-  "MODEL='$MODEL' PORT='$PORT' MAX_MODEL_LEN='$MAX_MODEL_LEN' KV_CACHE_GB='$KV_CACHE_GB' bash '$REPO_DIR/local/vm_serve.sh'; echo 'Server stopped. Press Enter.'; read"
+  "MODEL='$MODEL' PORT='$PORT' MAX_MODEL_LEN='$MAX_MODEL_LEN' KV_CACHE_GB='$KV_CACHE_GB' bash \$HOME/vm_serve.sh; echo 'Server stopped. Press Enter.'; read"
 
 echo "Starting vLLM with $MODEL. The first start downloads the model and warms it up, which takes a few minutes on CPU."
 for i in $(seq 1 180); do
