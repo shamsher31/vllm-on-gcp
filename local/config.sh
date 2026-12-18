@@ -19,8 +19,8 @@ export VM_MEMORY="${VM_MEMORY:-8}"     # GB
 export VM_DISK="${VM_DISK:-40}"        # GB
 
 # A small open model (450M parameters, text and images) that is usable on CPU and
-# needs no Hugging Face account. The Google Cloud run uses google/gemma-3-1b-it;
-# to use that here too: MODEL=google/gemma-3-1b-it (it needs local/set_hf_token.sh).
+# needs no Hugging Face account. The Google Cloud run uses the same model.
+# A gated model such as MODEL=google/gemma-3-1b-it needs local/set_hf_token.sh first.
 export MODEL="${MODEL:-LiquidAI/LFM2.5-VL-450M}"
 export PORT="${PORT:-8000}"
 

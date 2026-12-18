@@ -10,7 +10,7 @@ It goes with the talk **"Inside vLLM: Serving LLMs Fast and Cheap"** (Google Pun
 
 ```
 Your laptop  --SSH tunnel (port 8000)-->  GCP VM: g2-standard-8, 1x NVIDIA L4 (24 GB)
-                                           └── vllm serve google/gemma-3-1b-it
+                                           └── vllm serve LiquidAI/LFM2.5-VL-450M
                                                (OpenAI-compatible API on localhost:8000)
 ```
 
@@ -27,10 +27,8 @@ You need:
 3. **GPU quota** for NVIDIA L4 in your region. New projects often have 0.
    - Go to **IAM & Admin → Quotas**, search for `NVIDIA L4 GPUs` (for your region) and `GPUs (all regions)`.
    - If the limit is 0, ask for at least 1. Approval can take from minutes to a day, so do this early.
-4. A free **Hugging Face token** with access to Gemma. The model in this guide is Google's [Gemma 3 1B](https://huggingface.co/google/gemma-3-1b-it), and Google asks you to accept its licence first:
-   1. Create a free account at [huggingface.co](https://huggingface.co).
-   2. Open [google/gemma-3-1b-it](https://huggingface.co/google/gemma-3-1b-it) and accept the licence (it is approved right away).
-   3. Go to **Settings → Access Tokens**, create a token with **Read** access and copy it (it starts with `hf_`).
+
+The model in this guide is [LiquidAI/LFM2.5-VL-450M](https://huggingface.co/LiquidAI/LFM2.5-VL-450M), a small open model (450M parameters, text and images). You do **not** need a Hugging Face account or token for it. You only need one if you switch to a gated model later (see "Try other models").
 
 Get the code and install the laptop-side Python package (used by the examples and demo scripts):
 
@@ -118,15 +116,14 @@ This installs [uv](https://docs.astral.sh/uv/) (a fast Python package manager), 
 
 ## Step 5 – Start the vLLM server (on the VM)
 
-Run the server inside `tmux`, so it keeps running if your SSH connection drops. Set your Hugging Face token first:
+Run the server inside `tmux`, so it keeps running if your SSH connection drops:
 
 ```bash
 tmux new -s vllm
-export HF_TOKEN=hf_xxx        # your token from "Before you start"
 bash scripts/03_start_server.sh
 ```
 
-The first start downloads the model weights (about 2 GB for Gemma 3 1B, usually under a minute). Wait until you see a line like:
+The first start downloads the model weights (about 1 GB for LFM2.5-VL-450M, usually under a minute). Wait until you see a line like:
 
 ```
 INFO:     Application startup complete.
@@ -156,7 +153,7 @@ Or use curl directly:
 curl http://localhost:8000/v1/chat/completions \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "google/gemma-3-1b-it",
+    "model": "LiquidAI/LFM2.5-VL-450M",
     "messages": [{"role": "user", "content": "Explain the KV cache in two sentences."}],
     "max_tokens": 120
   }'
@@ -202,7 +199,7 @@ You can read the same numbers from the Prometheus metrics endpoint:
 curl -s localhost:8000/metrics | grep -E "num_requests_(running|waiting)|cache_usage"
 ```
 
-Try `--users 256 --max-tokens 1024` to push the GPU harder. With a 1B model the L4 has a lot of free memory, so you need many users before requests start **waiting**. With a bigger model (see below) you reach that point much sooner.
+Try `--users 256 --max-tokens 1024` to push the GPU harder. With a model this small the L4 has a lot of free memory, so you need many users before requests start **waiting**. With a bigger model (see below) you reach that point much sooner.
 
 ## Demo mode (what the speaker runs on stage)
 
@@ -211,7 +208,6 @@ The `demo/` folder turns Steps 6 and 7 into a guided, step-by-step demo. You can
 **Before the talk (on the VM)** – start the server in the background and wait until it is ready:
 
 ```bash
-export HF_TOKEN=hf_xxx
 bash scripts/start_server_bg.sh
 ```
 
@@ -262,15 +258,27 @@ bash scripts/99_cleanup.sh
 
 ## Try other models
 
-Change `MODEL` in `scripts/00_config.sh` and restart the server.
+Change `MODEL` in `scripts/00_config.sh` on the VM **and** on your laptop (or `export MODEL=<name>` in both places), then restart the server.
 
 | Model | Fits on one L4? | Notes |
 |---|---|---|
-| `google/gemma-3-1b-it` | Yes, easily | Default in this guide. About 2 GB, fast to download |
-| `google/gemma-3-4b-it` | Yes | Better answers, about 8 GB. Accept its licence on Hugging Face first |
+| `LiquidAI/LFM2.5-VL-450M` | Yes, easily | Default in this guide. About 1 GB, no Hugging Face token needed |
 | `Qwen/Qwen2.5-7B-Instruct` | Yes | About 15 GB. No Hugging Face token needed |
-| `meta-llama/Llama-3.1-8B-Instruct` | Yes | Accept the licence on Hugging Face, uses your `HF_TOKEN` |
+| `google/gemma-3-1b-it` | Yes, easily | About 2 GB. Gated: needs a token (below) |
+| `google/gemma-3-4b-it` | Yes | Better answers, about 8 GB. Gated: needs a token (below) |
+| `meta-llama/Llama-3.1-8B-Instruct` | Yes | Gated: needs a token (below) |
 | Bigger models (30B+) | No | Use a bigger GPU (A100 / H100) or several GPUs with `--tensor-parallel-size` |
+
+### Gated models need a Hugging Face token
+
+Some models (Gemma, Llama) ask you to accept a licence before you can download them:
+
+1. Create a free account at [huggingface.co](https://huggingface.co).
+2. Open the model's page, for example [google/gemma-3-1b-it](https://huggingface.co/google/gemma-3-1b-it), and accept the licence (Gemma is approved right away).
+3. Go to **Settings → Access Tokens**, create a token with **Read** access and copy it (it starts with `hf_`).
+4. Give the token to the VM, one of two ways:
+   - On the VM, before starting the server: `export HF_TOKEN=hf_xxx`
+   - From your laptop: `bash scripts/set_hf_token.sh` (hidden input; saves the token on the VM)
 
 ## Troubleshooting
 
@@ -280,7 +288,7 @@ Change `MODEL` in `scripts/00_config.sh` and restart the server.
 | `ZONE_RESOURCE_POOL_EXHAUSTED` | No free L4 in that zone right now. Try another zone from the list in Step 1. |
 | Image family not found | Image names change over time. List current ones: `gcloud compute images list --project=deeplearning-platform-release --filter="family~common-cu" --format="value(family)" \| sort -u` and set `IMAGE_FAMILY`. |
 | `nvidia-smi` not found or fails | The driver is still installing on first boot. Wait 2–3 minutes. |
-| `401` / `403` / "gated repo" error while downloading | Accept the Gemma licence on its Hugging Face page and check `HF_TOKEN` is set in the same terminal. |
+| `401` / `403` / "gated repo" error while downloading | The model is gated. Accept its licence and set a token: see "Gated models need a Hugging Face token". |
 | `CUDA out of memory` at start | Lower `MAX_MODEL_LEN` (for example `4096`) or use a smaller model. |
 | `curl: (7) Failed to connect` | Check the SSH tunnel is still open and the server shows "Application startup complete". |
 
@@ -308,13 +316,13 @@ vllm-on-gcp/
 │   ├── 99_cleanup.sh       # laptop: delete the VM
 │   ├── copy_to_vm.sh       # laptop: copy this repo to the VM
 │   ├── start_server_bg.sh  # VM: start the server in tmux and wait until ready
-│   ├── set_hf_token.sh     # laptop: send your Hugging Face token to the VM
+│   ├── set_hf_token.sh     # laptop: send a Hugging Face token to the VM (gated models only)
 │   └── tunnel.sh           # laptop: SSH tunnel only, for the demo
 ├── local/                  # run on your Mac instead of Google Cloud (Ubuntu VM in Colima, CPU only)
 │   ├── config.sh           # settings: VM size, model, port
 │   ├── 01_start_vm.sh      # Mac: create and start the VM
 │   ├── 02_install_vllm.sh  # Mac: install the CPU build of vLLM in the VM
-│   ├── set_hf_token.sh     # Mac: save your Hugging Face token in the VM
+│   ├── set_hf_token.sh     # Mac: save a Hugging Face token in the VM (gated models only)
 │   ├── 03_start_server.sh  # Mac: start the server in the VM and wait until ready
 │   ├── logs.sh             # Mac: show the server log
 │   ├── 99_cleanup.sh       # Mac: stop the VM (--delete removes it)

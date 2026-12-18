@@ -7,7 +7,7 @@ description: Guided run of vLLM on the user's own Mac, with no cloud account and
 
 Walk the user through running vLLM inside an Ubuntu VM on their own Mac, using the scripts in `local/`. Run the scripts for them and ask only for the decisions that are theirs. The audience is people who attended a talk on vLLM; many have never used Colima, so explain each step in one plain sentence before you run it and say what you saw after.
 
-This is the no-cost twin of the Google Cloud run (`vllm-on-gcp` skill). Same port and same API, so `demo/`, `examples/` and `scripts/04_test.sh` work against it. Two differences matter. **The model is smaller:** `LiquidAI/LFM2.5-VL-450M`, an open 450M-parameter model that needs no Hugging Face account, instead of Gemma 3 1B. **There is no GPU here.** A Linux VM on a Mac cannot use the Mac's GPU, so vLLM runs on CPU. It is good for learning the API and seeing the metrics, and slow compared with the L4 numbers from the talk. Say this once, early, so nobody is surprised by the speed.
+This is the no-cost twin of the Google Cloud run (`vllm-on-gcp` skill). Same port and same API, so `demo/`, `examples/` and `scripts/04_test.sh` work against it. It also serves the same model, `LiquidAI/LFM2.5-VL-450M`, an open 450M-parameter model that needs no Hugging Face account. One difference matters. **There is no GPU here.** A Linux VM on a Mac cannot use the Mac's GPU, so vLLM runs on CPU. It is good for learning the API and seeing the metrics, and slow compared with the L4 numbers from the talk. Say this once, early, so nobody is surprised by the speed.
 
 The scripts in `local/` are the source of truth. Run them instead of retyping their contents. Settings live in `local/config.sh` and can be overridden from the environment (`VM_MEMORY=12 bash local/01_start_vm.sh`).
 
@@ -46,7 +46,7 @@ This installs the CPU build of vLLM inside the VM. It takes a few minutes; run i
 
 Skip this step for the default model; it is open and downloads without an account.
 
-It applies only if the user wants the same model as the Google Cloud run, Gemma 3 1B (`MODEL=google/gemma-3-1b-it`), or another gated model. Then check both with the user:
+It applies only if the user asks for a gated model such as Gemma 3 1B (`MODEL=google/gemma-3-1b-it`). Then check both with the user:
 
 1. They have accepted the licence on the model's page, for Gemma https://huggingface.co/google/gemma-3-1b-it (approved right away).
 2. They have a **Read** token from https://huggingface.co/settings/tokens.
@@ -82,7 +82,7 @@ Colima forwards the VM's port to the Mac, so there is no tunnel step. The API is
 
 1. Set up Python for the examples (once): `python3 -m venv .venv && .venv/bin/pip install -q -r requirements.txt`
 
-   The shared scripts in `scripts/`, `demo/` and `examples/` default to the Google Cloud model, so every command below first loads the local settings with `source local/config.sh`. Shell state does not carry between your commands, so keep that prefix on each one.
+   The shared scripts in `scripts/`, `demo/` and `examples/` read the Google Cloud settings by default, so every command below first loads the local settings with `source local/config.sh`. Shell state does not carry between your commands, so keep that prefix on each one.
 
 2. Run the preflight with the venv first on the path:
 

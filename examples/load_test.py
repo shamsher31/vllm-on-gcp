@@ -43,7 +43,7 @@ async def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--users", type=int, default=32, help="requests sent at the same time")
     parser.add_argument("--max-tokens", type=int, default=256)
-    parser.add_argument("--model", default=os.environ.get("MODEL", "google/gemma-3-1b-it"))
+    parser.add_argument("--model", default=os.environ.get("MODEL", "LiquidAI/LFM2.5-VL-450M"))
     parser.add_argument("--base-url", default=os.environ.get("BASE_URL", "http://localhost:8000/v1"))
     args = parser.parse_args()
 

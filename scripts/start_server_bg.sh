@@ -7,10 +7,6 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 source "$SCRIPT_DIR/00_config.sh"
 
-if [ -z "${HF_TOKEN:-}" ] && [ ! -s "$HOME/.cache/huggingface/token" ]; then
-  echo "No Hugging Face token found. Run: export HF_TOKEN=hf_xxx  (or, from your laptop: bash scripts/set_hf_token.sh)"
-  exit 1
-fi
 if ! command -v tmux >/dev/null 2>&1; then
   sudo apt-get update -qq && sudo apt-get install -y -qq tmux
 fi
@@ -22,7 +18,7 @@ fi
 # Pass HF_TOKEN into tmux only when it is set; otherwise vLLM reads the saved token file.
 TMUX_ENV=()
 if [ -n "${HF_TOKEN:-}" ]; then TMUX_ENV=(-e "HF_TOKEN=$HF_TOKEN"); fi
-tmux new-session -d -s vllm ${TMUX_ENV[@]+"${TMUX_ENV[@]}"} "bash '$SCRIPT_DIR/03_start_server.sh'; echo 'Server stopped. Press Enter.'; read"
+tmux new-session -d -s vllm ${TMUX_ENV[@]+"${TMUX_ENV[@]}"} "bash '$SCRIPT_DIR/03_start_server.sh'"
 echo "Started vLLM in tmux session 'vllm'. Waiting for it to be ready..."
 
 for i in $(seq 1 180); do
@@ -31,7 +27,10 @@ for i in $(seq 1 180); do
     exit 0
   fi
   if ! tmux has-session -t vllm 2>/dev/null; then
-    echo "The server exited. Check the log: tail -n 50 ~/vllm.log"
+    echo "The server exited. Lines from the log that mention an error:"
+    grep -E "^[A-Za-z.]*(Error|Exception)|Killed|gated|401 |403 " "$HOME/vllm.log" 2>/dev/null | sort -u | tail -n 8 || true
+    echo "Full log: tail -n 50 ~/vllm.log"
+    echo "A 401, 403 or 'gated' error means the model needs a Hugging Face token: see step-by-step.md, Try other models."
     exit 1
   fi
   sleep 5

@@ -6,7 +6,7 @@ It goes with the talk **"Inside vLLM: Serving LLMs Fast and Cheap"** (Google Pun
 
 ```
 Your laptop  --SSH tunnel (port 8000)-->  GCP VM: g2-standard-8, 1x NVIDIA L4 (24 GB)
-                                           └── vllm serve google/gemma-3-1b-it
+                                           └── vllm serve LiquidAI/LFM2.5-VL-450M
                                                (OpenAI-compatible API on localhost:8000)
 ```
 
@@ -21,13 +21,14 @@ You need:
 1. A Google Cloud project with **billing turned on**.
 2. The **gcloud CLI**, logged in (`gcloud auth login`), or Cloud Shell.
 3. **GPU quota** for at least 1 NVIDIA L4 in your region. New projects often have 0.
-4. A free **Hugging Face token** (`hf_...`) from an account that has accepted the [Gemma 3 1B](https://huggingface.co/google/gemma-3-1b-it) licence.
+
+The model is [LiquidAI/LFM2.5-VL-450M](https://huggingface.co/LiquidAI/LFM2.5-VL-450M), a small open model, so you do **not** need a Hugging Face account or token.
 
 How to get each of these: [step-by-step.md, "Before you start"](step-by-step.md#before-you-start).
 
 ## Let Claude run it for you
 
-If you use [Claude Code](https://claude.com/claude-code), this repo includes a skill that does the steps below for you. It asks which Google Cloud project and zone to use, shows you how to send your Hugging Face token to the VM without pasting it into the chat, and deletes the VM at the end.
+If you use [Claude Code](https://claude.com/claude-code), this repo includes a skill that does the steps below for you. It asks which Google Cloud project and zone to use, runs each step, and deletes the VM at the end.
 
 ```bash
 git clone https://github.com/shamsher31/vllm-on-gcp.git && cd vllm-on-gcp && claude
@@ -47,11 +48,11 @@ With Claude Code, type `/vllm-on-local`. By hand:
 bash local/01_start_vm.sh        # create and start the Ubuntu VM (6 CPUs, 8 GB RAM)
 bash local/02_install_vllm.sh    # install the CPU build of vLLM in the VM
 bash local/03_start_server.sh    # start the server, wait for "Ready"
-source local/config.sh           # point the test and demo scripts at the local model
+source local/config.sh           # load the local settings for the test and demo scripts
 bash scripts/04_test.sh          # ask it a question
 ```
 
-The local run uses a small open model, `LiquidAI/LFM2.5-VL-450M`, so you do not need a Hugging Face account. The API is at `http://localhost:8000/v1` with no tunnel, and after `source local/config.sh` the scripts in `demo/` and `examples/` work against it too. When you are done, `bash local/99_cleanup.sh` stops the VM, and `bash local/99_cleanup.sh --delete` removes it.
+The local run uses the same small open model, so you do not need a Hugging Face account there either. The API is at `http://localhost:8000/v1` with no tunnel, and after `source local/config.sh` the scripts in `demo/` and `examples/` work against it too. When you are done, `bash local/99_cleanup.sh` stops the VM, and `bash local/99_cleanup.sh --delete` removes it.
 
 ## On your laptop
 
@@ -84,10 +85,9 @@ The local run uses a small open model, `LiquidAI/LFM2.5-VL-450M`, so you do not 
    bash scripts/02_install_vllm.sh
    ```
 
-5. Set your Hugging Face token, then start the server in the background. The script waits until the server is healthy and prints "Ready":
+5. Start the server in the background. The script waits until the server is healthy and prints "Ready":
 
    ```bash
-   export HF_TOKEN=hf_xxx
    bash scripts/start_server_bg.sh
    ```
 
@@ -128,5 +128,5 @@ The local run uses a small open model, `LiquidAI/LFM2.5-VL-450M`, so you do not 
 |---|---|---|
 | VM creation | No L4 quota or no stock in the zone | Try another zone from the list in [step-by-step.md](step-by-step.md), Step 1 |
 | VM creation | Image family `common-cu129-ubuntu-2404-nvidia-580` was retired | List current families with the command in `scripts/00_config.sh` |
-| Model download (`401` / `403`) | Gemma licence not accepted, or `HF_TOKEN` not set in that terminal | Accept the licence on Hugging Face and export the token again |
+| Model download (`401` / `403`) | You changed `MODEL` to a gated model (Gemma, Llama) | Accept its licence and set a token: [step-by-step.md, "Try other models"](step-by-step.md#try-other-models) |
 | Preflight: cannot reach `/health` | Tunnel is closed or the server stopped | Restart `bash scripts/tunnel.sh`; on the VM check `tail -n 50 ~/vllm.log` |

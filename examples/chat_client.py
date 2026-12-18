@@ -7,7 +7,7 @@ import os
 
 from openai import OpenAI
 
-MODEL = os.environ.get("MODEL", "google/gemma-3-1b-it")
+MODEL = os.environ.get("MODEL", "LiquidAI/LFM2.5-VL-450M")
 BASE_URL = os.environ.get("BASE_URL", "http://localhost:8000/v1")
 
 # vLLM does not check the key unless you start it with --api-key.

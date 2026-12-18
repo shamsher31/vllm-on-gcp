@@ -20,8 +20,9 @@ export DISK_SIZE="${DISK_SIZE:-100GB}"
 export IMAGE_FAMILY="${IMAGE_FAMILY:-common-cu129-ubuntu-2404-nvidia-580}"
 export IMAGE_PROJECT="deeplearning-platform-release"
 
-# Model to serve: Google Gemma 3, 1B parameters, instruction-tuned (~2 GB download).
-# Gemma needs a free Hugging Face token. See step-by-step.md "Before you start".
-export MODEL="${MODEL:-google/gemma-3-1b-it}"
+# Model to serve: Liquid AI LFM2.5-VL, 450M parameters, text and images (~1 GB download).
+# It is an open model, so no Hugging Face account or token is needed.
+# For a gated model such as Gemma, see step-by-step.md "Try other models".
+export MODEL="${MODEL:-LiquidAI/LFM2.5-VL-450M}"
 export MAX_MODEL_LEN="${MAX_MODEL_LEN:-8192}"
 export PORT="${PORT:-8000}"

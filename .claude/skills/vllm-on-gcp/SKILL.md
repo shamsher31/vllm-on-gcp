@@ -1,6 +1,6 @@
 ---
 name: vllm-on-gcp
-description: Guided run of this repo's vLLM-on-Google-Cloud quick start. Asks the user which gcloud project and zone to use, creates the L4 GPU VM, installs vLLM, gets their Hugging Face token onto the VM safely, starts the server, opens the SSH tunnel, tests the API and deletes the VM at the end. Use this whenever the user wants to run, try, set up, test, resume or clean up the vLLM demo from this repo, or says things like "run the quick start", "set this up for me", "deploy vLLM on GCP" or "delete the demo VM", even if they do not name the skill.
+description: Guided run of this repo's vLLM-on-Google-Cloud quick start. Asks the user which gcloud project and zone to use, creates the L4 GPU VM, installs vLLM, starts the server with a small open model (no Hugging Face token needed), opens the SSH tunnel, tests the API and deletes the VM at the end. Use this whenever the user wants to run, try, set up, test, resume or clean up the vLLM demo from this repo, or says things like "run the quick start", "set this up for me", "deploy vLLM on GCP" or "delete the demo VM", even if they do not name the skill.
 ---
 
 # vLLM on Google Cloud: guided run
@@ -12,7 +12,7 @@ The scripts in `scripts/` and `demo/` are the source of truth. Run them instead 
 ## Ground rules
 
 - **Money.** The VM bills for the GPU while it exists. Say so before creating it, get a clear yes, and never end the session without either deleting the VM or telling the user plainly that it is still running and how to delete it.
-- **The Hugging Face token is a secret.** Do not ask the user to paste it into the chat, and do not read, echo or log it. The user sends it to the VM themselves with `scripts/set_hf_token.sh` (Step 5). If they paste it into the chat anyway, do not use it; tell them to revoke it on Hugging Face, create a new one, and use the script.
+- **A Hugging Face token is a secret.** The default model needs none. If the user chooses a gated model (Step 5), do not ask them to paste the token into the chat, and do not read, echo or log it. The user sends it to the VM themselves with `scripts/set_hf_token.sh`. If they paste it into the chat anyway, do not use it; tell them to revoke it on Hugging Face, create a new one, and use the script.
 - **Ask, don't guess, for:** which project, which zone (when the default has no quota), the go-ahead to create the VM, and the go-ahead to delete it. Use the question tool if you have one, so the user can pick from a list. Everything else, just do.
 - **Resume, don't restart.** A user may come back mid-way. Step 1 finds out what already exists; skip the steps that are already done.
 
@@ -73,14 +73,16 @@ gcloud compute ssh vllm-demo --project <project> --zone <zone> --quiet --command
 
 This takes a few minutes; run it with a long timeout or in the background. It is done when it prints `vLLM version:`.
 
-## Step 5 – Hugging Face token (the user does this part)
+## Step 5 – Only for a gated model: Hugging Face token
 
-The model, Gemma 3 1B, is gated. The user needs two things; check both with them:
+Skip this step for the default model, `LiquidAI/LFM2.5-VL-450M`. It is open and downloads without a Hugging Face account.
 
-1. They have accepted the licence at https://huggingface.co/google/gemma-3-1b-it (approved right away).
+It applies only if the user asks for a gated model such as Gemma (`MODEL=google/gemma-3-1b-it`) or Llama. Then check both with them:
+
+1. They have accepted the licence on the model's page, for Gemma https://huggingface.co/google/gemma-3-1b-it (approved right away).
 2. They have a **Read** token from https://huggingface.co/settings/tokens.
 
-Then ask them to open **their own terminal** in this repo folder and run the command below. It asks for the token with hidden input and sends it straight to the VM over SSH, so the token never appears in this chat or on the laptop's disk:
+Ask them to open **their own terminal** in this repo folder and run the command below. It asks for the token with hidden input and sends it straight to the VM over SSH, so the token never appears in this chat or on the laptop's disk:
 
 ```bash
 PROJECT_ID=<project> ZONE=<zone> bash scripts/set_hf_token.sh
@@ -104,7 +106,7 @@ This starts vLLM in a tmux session on the VM and waits (up to 15 minutes, usuall
 gcloud compute ssh vllm-demo --project <project> --zone <zone> --quiet --command "tail -n 40 ~/vllm.log"
 ```
 
-A `401`, `403` or "gated repo" error means the licence was not accepted or the token is wrong: go back to Step 5, then run `tmux kill-session -t vllm` on the VM and start again.
+A `401`, `403` or "gated repo" error means the model is gated and the licence was not accepted or the token is wrong: go to Step 5, then start again.
 
 ## Step 7 – Tunnel and test from the laptop
 

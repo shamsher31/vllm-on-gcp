@@ -46,7 +46,7 @@ show "python3 examples/load_test.py --users 32"
 pause
 python3 examples/load_test.py --users 32
 
-step "6. Push harder: 256 users, longer answers" "With a 1B model the L4 has lots of room. Compare total tokens/s with step 4."
+step "6. Push harder: 256 users, longer answers" "With a small model the L4 has lots of room. Compare total tokens/s with step 4."
 show "python3 examples/load_test.py --users 256 --max-tokens 512"
 pause
 python3 examples/load_test.py --users 256 --max-tokens 512
