@@ -39,13 +39,19 @@ Run these checks together and report a short summary:
 
 1. Run `gcloud projects list --format="table(projectId,name)"` and ask the user which project to use. If there is only one, confirm it rather than assuming.
 2. Check billing: `gcloud billing projects describe <project> --format="value(billingEnabled)"`. If it is not `True`, the VM cannot be created; send the user to https://console.cloud.google.com/billing and wait.
-3. Pick the zone. Default is `us-central1-a`; from India an `asia-south1` zone has lower latency. Check the L4 quota for the region before offering it:
+3. Pick the zone. Default is `us-central1-a`; from India an `asia-south1` zone has lower latency. Two quotas must both be at least 1, so check both before offering a zone. The regional L4 quota (prints metric, limit, usage):
 
    ```bash
-   gcloud compute regions describe <region> --project <project> --flatten="quotas[]" --filter="quotas.metric=NVIDIA_L4_GPUS" --format="value(quotas.limit,quotas.usage)"
+   gcloud compute regions describe <region> --project <project> --flatten="quotas[]" --format="value(quotas.metric,quotas.limit,quotas.usage)" | grep "^NVIDIA_L4_GPUS"
    ```
 
-   If the Compute Engine API is not enabled yet this command fails; enable it with `gcloud services enable compute.googleapis.com --project <project>` and retry. If the limit is 0, tell the user they need to request quota (IAM & Admin → Quotas, search `NVIDIA L4 GPUs`; see "Before you start" in `step-by-step.md`) and that approval can take minutes to a day. Offer to check another region first.
+   And the project-wide GPU quota, which is 0 on most new projects even when the regional one is 1:
+
+   ```bash
+   gcloud compute project-info describe --project <project> --flatten="quotas[]" --format="value(quotas.metric,quotas.limit,quotas.usage)" | grep "^GPUS_ALL_REGIONS"
+   ```
+
+   If the Compute Engine API is not enabled yet these commands fail; enable it with `gcloud services enable compute.googleapis.com --project <project>` and retry. If either limit is 0, do not try to create the VM. Tell the user they need to request quota (IAM & Admin → Quotas, search `GPUs (all regions)` or `NVIDIA L4 GPUs`, ask for 1; see "Before you start" in `step-by-step.md`) and that approval can take minutes to a day. For a regional limit of 0, offer to check another region first.
 
 ## Step 3 – Create the VM
 
