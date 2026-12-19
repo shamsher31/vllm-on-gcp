@@ -15,10 +15,13 @@ if tmux has-session -t vllm 2>/dev/null; then
   exit 1
 fi
 
-# Pass HF_TOKEN into tmux only when it is set; otherwise vLLM reads the saved token file.
-TMUX_ENV=()
-if [ -n "${HF_TOKEN:-}" ]; then TMUX_ENV=(-e "HF_TOKEN=$HF_TOKEN"); fi
-tmux new-session -d -s vllm ${TMUX_ENV[@]+"${TMUX_ENV[@]}"} "bash '$SCRIPT_DIR/03_start_server.sh'"
+# A token in HF_TOKEN is saved to the file vLLM reads by itself, never passed on a command line
+# (tmux -e would show it to anyone running ps on this VM).
+if [ -n "${HF_TOKEN:-}" ]; then
+  (umask 077 && mkdir -p "$HOME/.cache/huggingface" && printf '%s\n' "$HF_TOKEN" > "$HOME/.cache/huggingface/token")
+  echo "Saved HF_TOKEN to ~/.cache/huggingface/token for vLLM."
+fi
+tmux new-session -d -s vllm "bash '$SCRIPT_DIR/03_start_server.sh'"
 echo "Started vLLM in tmux session 'vllm'. Waiting for it to be ready..."
 
 for i in $(seq 1 180); do
